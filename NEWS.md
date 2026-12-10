@@ -1,4 +1,27 @@
-# wARMASVp (development version)
+# wARMASVp 0.3.1
+
+## Bug fixes
+
+* **The log-likelihood of the mixture filter was missing a constant.**
+  `filter_svp(method = "mixture")$loglik` omitted the term -0.5 * log(2 * pi)
+  for each observation, which the corrected and particle filters include. The
+  reported value was therefore too large by T * 0.5 * log(2 * pi) (about
+  0.919 per observation), and the `AIC_Kalman`, `BIC_Kalman` and `AICc_Kalman`
+  criteria computed with the mixture filter (the default in `svp_IC()` and
+  `svp_AR_order()`) too small by T * log(2 * pi). This applies to all three
+  mixture sources (`"optimal"`, `"ksc"`, `"em"`).
+
+  This constant is the only difference from version 0.3.0. It depends only on
+  the number of observations, not on the model or its parameters, so it
+  cancels in any comparison made with the mixture filter on the same data:
+  the order selected by `svp_AR_order()`, differences in the criteria between
+  models, and differences in log-likelihoods are unchanged. Filtered and
+  smoothed states, their variances, and forecasts are also unchanged.
+
+  What changes is the level. Mixture-filter log-likelihoods and Kalman
+  criteria are now on the same scale as those from the corrected and particle
+  filters and can be compared with them; values reported by version 0.3.0 or
+  earlier differ from the current ones by the constant above.
 
 # wARMASVp 0.3.0
 
@@ -202,14 +225,12 @@
     comparability with other software. KSC built that table for their MCMC
     sampler, with those assumptions baked in; for the filtering done in this
     package, `"optimal"` is the better default.
-  - `mixture = "em"`: the previous behaviour — an EM fit to 10,000 random
-    draws — retained for back-compatibility. Given the same `seed`, it
-    reproduces the mixture of version 0.2.0.9002 exactly; the filter output
-    differs from 0.2.0.9002 only through the `sigy` fixes listed under Bug
-    fixes below (of order 1e-5 in the log-likelihood) and, for leverage
-    fits, through the leverage prediction covariance fix listed there.
-    Supports any `K >= 1`. (For Gaussian errors at `K = 7` this path has
-    always returned the KSC table, so `"em"` and `"ksc"` coincide there.)
+  - `mixture = "em"`: an EM fit to 10,000 random draws from the exact
+    density. Retained for backward compatibility, and for users who want a
+    number of components that the tables do not provide: the tables cover
+    `K = 7, 10, 12, 16`, while `"em"` accepts any `K >= 1`, including
+    `K > 16`. (For Gaussian errors at `K = 7` this path has always returned
+    the KSC table, so `"em"` and `"ksc"` coincide there.)
 
   The shipped tables live in `inst/extdata/` and can be inspected with the
   new exported accessor `gmkf_table()`; the exact scripts that built them

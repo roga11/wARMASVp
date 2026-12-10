@@ -69,7 +69,7 @@ fitD <- .gmkf_fit(104, "Student-t", nu = 3, leverage = TRUE)
 
 # ---- 4. mixture = "em" reproduces the frozen EM-path output exactly -------- #
 
-test_that("mixture = 'em' matches frozen 0.2.0.9004 logliks", {
+test_that("mixture = 'em' matches frozen logliks", {
   # Literals frozen from 0.2.0.9002 on 2026-08-05 and re-frozen under
   # 0.2.0.9004 on 2026-10-19 after the exact E[log z^2] constant replaced the
   # rounded -1.2704 in the Gaussian sigy step and sigy at p = 1 gained the
@@ -77,31 +77,33 @@ test_that("mixture = 'em' matches frozen 0.2.0.9004 logliks", {
   # fitA and fitB, 1e-8 in fitD's forecast). The fitD literals (Student-t
   # leverage) were re-frozen again under 0.2.0.9006 on 2026-10-21 for the
   # leverage prediction covariance of SVHT eqs. (48a)-(48b); fitA-fitC are
-  # untouched by that change. Same seeds/fits as above.
+  # untouched by that change. Same seeds/fits as above. All log-likelihood
+  # and criterion literals were re-frozen under 0.3.1, which added the
+  # -0.5 * log(2 * pi) term per observation (T = 500 here).
   expect_equal(filter_svp(fitA, method = "mixture", mixture = "em",
                           K = 7, seed = 42)$loglik,
-               -670.756428541143, tolerance = 1e-10)
+               -1130.22569514348, tolerance = 1e-10)
   expect_equal(filter_svp(fitA, method = "mixture", mixture = "em",
                           K = 5, seed = 42)$loglik,
-               -667.75220866356, tolerance = 1e-10)    # gaussian EM at K != 7
+               -1127.2214752659, tolerance = 1e-10)    # gaussian EM at K != 7
   expect_equal(filter_svp(fitB, method = "mixture", mixture = "em",
                           K = 7, seed = 42)$loglik,
-               -722.224080736509, tolerance = 1e-10)
+               -1181.69334733885, tolerance = 1e-10)
   expect_equal(filter_svp(fitB, method = "mixture", mixture = "em",
                           K = 3, seed = 42)$loglik,
-               -721.941937532276, tolerance = 1e-10)   # arbitrary-K EM
+               -1181.41120413461, tolerance = 1e-10)   # arbitrary-K EM
   expect_equal(filter_svp(fitC, method = "mixture", mixture = "em",
                           K = 7, seed = 42)$loglik,
-               -669.786206672167, tolerance = 1e-10)
+               -1129.2554732745, tolerance = 1e-10)
   expect_equal(filter_svp(fitD, method = "mixture", mixture = "em",
                           K = 7, seed = 42)$loglik,
-               -683.476912132385, tolerance = 1e-10)   # Student-t leverage
+               -1142.94617873472, tolerance = 1e-10)   # Student-t leverage
 })
 
-test_that("mixture = 'em' IC and forecast match frozen 0.2.0.9004 values", {
+test_that("mixture = 'em' IC and forecast match frozen values", {
   expect_equal(unname(svp_IC(fitC, criteria = c("BIC_Kalman", "AIC_Kalman"),
                              mixture = "em")),
-               c(1364.43084573802, 1347.57241334433), tolerance = 1e-10)
+               c(2283.36937894269, 2266.510946549), tolerance = 1e-10)
   expect_equal(forecast_svp(fitD, H = 2, filter_method = "mixture",
                             mixture = "em")$log_var_forecast,
                c(-1.68646847447734, -1.48288461012428), tolerance = 1e-10)

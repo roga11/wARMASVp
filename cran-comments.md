@@ -1,20 +1,20 @@
 ## Submission
 
-This is a version update (0.2.0 -> 0.3.0). It adds precomputed mixture tables
-for the Gaussian-mixture Kalman filter (new `mixture` argument, new
-`gmkf_table()` accessor), an estimated measurement-noise variance for Gaussian
-fits (`svp(..., sigeps = "estimated")`), and a number of fixes to filtering
-under leverage and to the Monte Carlo tests. See NEWS.md for the full list.
+This is a patch release (0.3.0 -> 0.3.1) with a single bug fix. The
+log-likelihood returned by the mixture filter,
+`filter_svp(method = "mixture")$loglik`, omitted the term -0.5 * log(2 * pi)
+for each observation. It is now included, as it already was for the other two
+filters.
 
-User-visible changes that can alter existing results or calls:
+User-visible changes that can alter existing results:
 
-* The `proxy` argument of `filter_svp()`, `forecast_svp()`, `svp_IC()` and
-  `svp_AR_order()` has been removed.
-* `del` now defaults to `0` (was `1e-10`); series containing exact zeros
-  require an explicit positive `del`.
-* The mixture filter defaults to the precomputed tables (`mixture =
-  "optimal"`); `mixture = "em"` gives the previous behaviour.
-* The `mmc_*` functions now return objects of class `"svp_test"`.
+* The mixture-filter log-likelihood is lower by T * 0.5 * log(2 * pi), and the
+  `AIC_Kalman`, `BIC_Kalman` and `AICc_Kalman` criteria computed with that
+  filter are higher by T * log(2 * pi), where T is the number of observations.
+  The shift does not depend on the model, so selected orders and differences
+  between models are unchanged, as are filtered states and forecasts.
+
+There are no changes to function arguments or return structures.
 
 ## R CMD check results
 

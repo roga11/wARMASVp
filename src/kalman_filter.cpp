@@ -309,7 +309,7 @@ List gmkf_filter_cpp(const arma::vec& y_star,
     arma::vec w_norm = arma::exp(log_w - max_lw);
     double sum_w = arma::sum(w_norm);
     w_norm /= sum_w;
-    loglik += max_lw + std::log(sum_w);
+    loglik += max_lw + std::log(sum_w) - 0.5 * std::log(2.0 * M_PI);
 
     // --- Collapse (moment matching) ---
     arma::vec xi_u = xi_k * w_norm;

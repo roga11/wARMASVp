@@ -179,3 +179,20 @@ test_that("CKF returns a finite log-likelihood for every family, with and withou
                               "leverage", combos[[i]]$lev))
   }
 })
+
+test_that("a one-component mixture filter gives the corrected filter's loglik", {
+  # With a single component N(0, sigma_eps^2) the mixture filter is the
+  # corrected Kalman filter, so the two log-likelihoods must coincide.
+  for (lev in c(FALSE, TRUE)) {
+    set.seed(11)
+    y <- sim_svp(1000, phi = 0.95, sigy = 1, sigv = 0.6, leverage = lev,
+                 rho = if (lev) -0.5 else 0)$y
+    fit <- svp(y, p = 1, J = 100, leverage = lev)
+    one <- list(weights = 1, means = 0, vars = fit$sigeps_nu^2)
+    testthat::local_mocked_bindings(fit_ksc_mixture = function(...) one)
+    gm <- filter_svp(fit, method = "mixture", mixture = "em", K = 1)
+    ck <- filter_svp(fit, method = "corrected")
+    expect_equal(gm$loglik, ck$loglik, tolerance = 1e-10)
+    expect_equal(gm$w_filtered, ck$w_filtered, tolerance = 1e-10)
+  }
+})

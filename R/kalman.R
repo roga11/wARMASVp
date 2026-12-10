@@ -271,12 +271,13 @@ fit_ksc_mixture <- function(distribution = c("gaussian", "student_t", "ged"),
 #'       sampler, with those assumptions -- including the rounded 1.2704
 #'       centring offset -- baked in; for the filtering done here,
 #'       \code{"optimal"} is the better default.}
-#'     \item{\code{"em"}}{The legacy sampled path: an EM fit to 10,000 random
-#'       draws from the exact density, reproducing the behaviour (and exact
-#'       numeric output, given the same \code{seed}) of package versions up
-#'       to 0.2.0.9002. Supports any \code{K >= 1}. For Gaussian errors with
-#'       \code{K = 7} this path returns the KSC table (as it always has), so
-#'       \code{"em"} and \code{"ksc"} coincide there.}
+#'     \item{\code{"em"}}{An EM fit to 10,000 random draws from the exact
+#'       density. Retained for backward compatibility, and for users who
+#'       want a number of components that the tables do not provide: the
+#'       tables cover \code{K = 7, 10, 12, 16}, while \code{"em"} accepts any
+#'       \code{K >= 1}, including \code{K > 16}. For Gaussian errors with
+#'       \code{K = 7} this path returns the KSC table, so \code{"em"} and
+#'       \code{"ksc"} coincide there.}
 #'   }
 #' @param K Integer. Number of mixture components for GMKF. Default 7.
 #'   Under \code{mixture = "optimal"} only 7, 10, 12 or 16 are available
